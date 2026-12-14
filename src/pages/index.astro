@@ -1,14 +1,18 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>ToolTally</title>
-  </head>
-  <body>
-    <main>
-      <h1>ToolTally</h1>
-      <p>Placeholder homepage.</p>
-    </main>
-  </body>
-</html>
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { calculators } from '../data/calculators';
+import { hubs, guides } from '../data/site';
+const popular = ['concrete-calculator', 'gravel-calculator', 'mulch-calculator', 'stair-calculator', 'board-foot-calculator', 'cubic-yard-calculator', 'roof-pitch-calculator'].map((slug) => calculators.find((item) => item.slug === slug)!);
+const schema = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ToolTally', description: 'Free construction and home improvement calculators.', potentialAction: { '@type': 'SearchAction', target: '/#calculator-search?q={search_term_string}', 'query-input': 'required name=search_term_string' } }, { '@context': 'https://schema.org', '@type': 'Organization', name: 'ToolTally', url: '/' }];
+---
+<BaseLayout title="Free Construction & Home Improvement Calculators" description="ToolTally turns measurements into clear material quantities for concrete, roofing, carpentry, interiors, and landscaping." schema={schema}>
+  <section class="page-hero"><div class="shell hero-grid"><div><p class="eyebrow">The practical side of planning</p><h1>Measure once.<br /><em>Build with clarity.</em></h1><p class="lede">Free calculators for the quantities behind real home projects—without the guesswork or the sales pitch.</p><div class="search-panel" id="calculator-search"><input type="search" placeholder="Search calculators, like “mulch”" aria-label="Search calculators" data-home-search /><a class="button button-primary" href="/calculators/">Browse all tools</a></div></div><div class="hero-aside"><strong>22</strong><span>launch calculators across five project categories</span><p>Every result is transparent about assumptions, waste, and where local judgment still matters.</p></div></div></section>
+  <section class="section-wrap"><div class="shell"><div class="section-head"><div><p class="section-label">Start with the project</p><h2>Tools grouped the way work happens.</h2></div><a href="/calculators/">See the A–Z index →</a></div><div class="card-grid">{hubs.map((hub) => <a class="card hub-card" href={`/${hub.slug}/`}><h3>{hub.name}</h3><p>{hub.description}</p><span class="card-meta">Explore {hub.short} →</span></a>)}</div></div></section>
+  <section class="section-wrap"><div class="shell"><div class="section-head"><div><p class="section-label">Popular right now</p><h2>Start with a number you can use.</h2></div><p>Imperial by default, metric toggle included.</p></div><div class="card-grid">{popular.map((calculator) => <a class="card" href={`/${calculator.slug}/`}><h3>{calculator.title.replace(/:.*/, '')}</h3><p>{calculator.description}</p><span class="card-meta">Open calculator →</span></a>)}</div></div></section>
+  <section class="shell strip"><p class="section-label">A better estimate is an honest one</p><h2>See the formula, the assumptions, and the next step.</h2><p>ToolTally keeps the math visible so you can compare it with a product label, supplier quote, or local requirement.</p><a href="/methodology/">Read our methodology →</a></section>
+  <section class="section-wrap"><div class="shell"><div class="section-head"><div><p class="section-label">Planning notes</p><h2>Guides for the decisions around the math.</h2></div><a href="/guides/">All guides →</a></div><div class="guide-list">{guides.slice(0, 4).map((guide) => <a class="card guide-card" href={`/guides/${guide.slug}/`}><small>Guide</small><h3>{guide.title}</h3><p>{guide.description}</p></a>)}</div></div></section>
+</BaseLayout>
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-home-search]');
+  input?.addEventListener('input', () => { const query = input.value.toLowerCase().trim(); document.querySelectorAll<HTMLElement>('.card:not(.hub-card)').forEach((card) => { card.hidden = Boolean(query && !card.textContent?.toLowerCase().includes(query)); }); });
+</script>

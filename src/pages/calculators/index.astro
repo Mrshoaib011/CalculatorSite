@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { calculators } from '../../data/calculators';
+import { hubs } from '../../data/site';
+---
+<BaseLayout title="All Calculators (A–Z)" description="Browse every ToolTally construction and home improvement calculator by project category.">
+  <section class="page-hero compact"><div class="shell"><p class="eyebrow">The full toolbox</p><h1>All calculators, A–Z.</h1><p class="lede">Choose a project category or jump straight to a specific material takeoff.</p></div></section>
+  <section class="section-wrap"><div class="shell index-grid">{hubs.map((hub) => <div class="index-group"><h3>{hub.name}</h3>{calculators.filter((calculator) => calculator.hub === hub.slug).sort((a, b) => a.title.localeCompare(b.title)).map((calculator) => <a href={`/${calculator.slug}/`}>{calculator.title.replace(/:.*/, '')} →</a>)}</div>)}</div></section>
+</BaseLayout>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { calculatorMap, calculators } from '../data/calculators';
+import { guides } from '../data/site';
+const { hub } = Astro.props;
+const tools = calculators.filter((calculator) => calculator.hub === hub.slug);
+const hubGuides = guides.filter((guide) => guide.hub === hub.slug);
+const schema = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${hub.name} Calculators`, mainEntity: { '@type': 'ItemList', itemListElement: tools.map((tool, index) => ({ '@type': 'ListItem', position: index + 1, name: tool.title, url: `/${tool.slug}/` })) } }];
+---
+<BaseLayout title={`${hub.name} Calculators`} description={hub.description} schema={schema}>
+  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: hub.name }]} />
+  <div class="hub-layout"><section class="page-hero compact"><div class="shell"><p class="eyebrow">ToolTally / {hub.short}</p><h1>{hub.name} calculators.</h1><p class="hub-intro">{hub.description} Start with the measurement you know and refine the assumptions as your plan takes shape.</p></div></section><section class="section-wrap"><div class="shell"><div class="section-head"><div><p class="section-label">Choose a tool</p><h2>Built for the next decision.</h2></div></div><div class="card-grid">{tools.map((tool) => <a class="card" href={`/${tool.slug}/`}><h3>{tool.title}</h3><p>{tool.description}</p><span class="card-meta">Open calculator →</span></a>)}</div></div></section>{hubGuides.length > 0 && <section class="section-wrap"><div class="shell"><div class="section-head"><div><p class="section-label">Guides</p><h2>Context for the estimate.</h2></div></div><div class="guide-list">{hubGuides.map((guide) => <a class="card guide-card" href={`/guides/${guide.slug}/`}><small>Guide</small><h3>{guide.title}</h3><p>{guide.description}</p></a>)}</div></div></section>}</div>
+</BaseLayout>

@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { guides } from '../../data/site';
+const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'DIY & Construction Guides', mainEntity: { '@type': 'ItemList', itemListElement: guides.map((guide, index) => ({ '@type': 'ListItem', position: index + 1, name: guide.title, url: `/guides/${guide.slug}/` })) } };
+---
+<BaseLayout title="DIY & Construction Guides" description="Practical home improvement and construction guides that explain the decisions around each estimate." schema={schema}><Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Guides' }]} /><section class="page-hero compact"><div class="shell"><p class="eyebrow">Planning notes</p><h1>Guides for the work around the math.</h1><p class="lede">Clear, practical context for concrete, decks, fences, stairs, drywall, and lawns.</p></div></section><section class="section-wrap"><div class="shell guide-list">{guides.map((guide) => <a class="card guide-card" href={`/guides/${guide.slug}/`}><small>Guide</small><h3>{guide.title}</h3><p>{guide.description}</p></a>)}</div></section></BaseLayout>

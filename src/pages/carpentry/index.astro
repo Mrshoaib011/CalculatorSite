@@ -1,0 +1,4 @@
+---
+import HubPage from '../../components/HubPage.astro'; import { hubs } from '../../data/site'; const hub = hubs.find((item) => item.slug === 'carpentry');
+---
+<HubPage hub={hub} />

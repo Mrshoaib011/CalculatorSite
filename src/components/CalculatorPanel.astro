@@ -1,0 +1,85 @@
+---
+import type { CalculatorDefinition } from '../data/calculators';
+const { calculator } = Astro.props as { calculator: CalculatorDefinition };
+---
+<section class="calculator-shell" data-calculator={calculator.slug} data-result-unit={calculator.resultUnit} aria-labelledby="calculator-heading">
+  <div class="calculator-form">
+    <div class="unit-row"><span class="field-label">Measurement system</span><div class="segmented" role="group" aria-label="Measurement system"><button type="button" class="unit-btn is-active" data-unit="imperial">US / Imperial</button><button type="button" class="unit-btn" data-unit="metric">Metric</button></div></div>
+    <form data-calc-form novalidate>
+      <div class="input-grid">
+        {calculator.inputs.map((input) => <label class="field" data-field={input.id} data-original-unit={input.unit}>
+          <span>{input.label}</span>
+          {input.kind === 'select' ? <select name={input.id}>{input.options?.map((option) => <option value={option.value} selected={option.value === input.defaultValue}>{option.label}</option>)}</select> : <input name={input.id} type="number" value={input.defaultValue} min={input.min} max={input.max} step={input.step} inputmode="decimal" required />}
+          <small><span data-unit-label>{input.unit}</span>{input.help ? ` · ${input.help}` : ''}</small>
+          <em class="field-error" role="alert"></em>
+        </label>)}
+      </div>
+      <div class="form-actions"><button class="button button-primary" type="submit">Calculate</button><button class="button button-quiet" type="button" data-reset>Reset</button></div>
+      <p class="privacy-note"><span aria-hidden="true">▣</span> Your measurements stay in this browser. Nothing is sent to an account.</p>
+    </form>
+  </div>
+  <aside class="result-panel" aria-live="polite">
+    <p class="result-kicker">Your estimate</p>
+    <h2 id="result-label">{calculator.resultLabel}</h2>
+    <output class="result-number" data-result>—</output>
+    <p class="result-hint">{calculator.resultHint}</p>
+    <div class="result-list" data-secondary></div>
+    <div class="cost-row"><label for="unit-price">Optional local price</label><div><span>$</span><input id="unit-price" data-price type="number" min="0" step="0.01" placeholder="0.00" /><span>per <span data-result-unit-label>{calculator.resultUnit}</span></span></div><strong data-cost></strong></div>
+    <div class="result-actions"><button type="button" class="text-button" data-copy>Copy link to results</button><button type="button" class="text-button" data-print>Print material list</button></div>
+  </aside>
+</section>
+<div class="ad-slot" aria-label="Reserved space for future ads">Future ad space · below the result</div>
+<script>
+  import { calculate, formatResult } from '../lib/calculators';
+  const root = document.querySelector<HTMLElement>('[data-calculator]');
+  if (root) {
+    const calculatorId = root.dataset.calculator || '';
+    const resultUnit = root.dataset.resultUnit || '';
+    let unitMode: 'imperial' | 'metric' = 'imperial';
+    const unitConversions: Record<string, { metric: string; factor: number }> = {
+      'ft': { metric: 'm', factor: 0.3048 }, 'in': { metric: 'cm', factor: 2.54 }, 'ft²': { metric: 'm²', factor: 0.092903 }, 'ft³': { metric: 'L', factor: 28.3168 }, 'tons/yd³': { metric: 't/m³', factor: 0.593276 },
+    };
+    const metricUnit = (unit: string) => unitConversions[unit]?.metric || unit;
+    const metricFactor = (unit: string) => unitConversions[unit]?.factor || 1;
+    const displayUnit = (unit: string) => unitMode === 'metric' ? metricUnit(unit) : unit;
+    const displayValue = (value: number, unit: string) => formatResult(unitMode === 'metric' ? value * metricFactor(unit) : value, displayUnit(unit));
+    const form = root.querySelector<HTMLFormElement>('[data-calc-form]');
+    const result = root.querySelector<HTMLOutputElement>('[data-result]');
+    const secondary = root.querySelector<HTMLElement>('[data-secondary]');
+    const cost = root.querySelector<HTMLElement>('[data-cost]');
+    const price = root.querySelector<HTMLInputElement>('[data-price]');
+    const readValues = () => Object.fromEntries(new FormData(form!).entries()) as Record<string, string>;
+    const render = () => {
+      const values = readValues();
+      root.querySelectorAll<HTMLElement>('.field').forEach((field) => { const unit = field.dataset.originalUnit || ''; const input = field.querySelector<HTMLInputElement>('input'); if (input && input.type === 'number' && unitMode === 'metric' && unitConversions[unit]) values[input.name] = String(Number(input.value) / metricFactor(unit)); });
+      let invalid = false;
+      root.querySelectorAll<HTMLInputElement>('input[type="number"]').forEach((input) => {
+        const field = input.closest('.field'); const error = field?.querySelector<HTMLElement>('.field-error'); const value = Number(input.value);
+        input.setCustomValidity('');
+        if (!input.value || !Number.isFinite(value) || value < Number(input.min || 0) || value > Number(input.max || Infinity)) { invalid = true; input.setCustomValidity('Enter a realistic value.'); if (error) error.textContent = 'Enter a realistic value within the range.'; } else if (error) error.textContent = '';
+      });
+      if (invalid) return;
+      const output = calculate(calculatorId, values);
+      result!.textContent = displayValue(output.primary, resultUnit);
+      secondary!.innerHTML = (output.secondary || []).map((item) => `<div><span>${item.label}</span><strong>${displayValue(item.value, item.unit)}</strong></div>`).join('');
+      cost!.textContent = price?.value && Number(price.value) > 0 ? `≈ $${(Number(price.value) * (unitMode === 'metric' ? output.primary * metricFactor(resultUnit) : output.primary)).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '';
+      const params = new URLSearchParams(Object.entries(values).map(([key, value]) => [key, String(value)])); history.replaceState(null, '', `${location.pathname}#${params.toString()}`);
+    };
+    form?.addEventListener('submit', (event) => { event.preventDefault(); render(); });
+    root.querySelector('[data-reset]')?.addEventListener('click', () => { form?.reset(); result!.textContent = '—'; secondary!.innerHTML = ''; if (price) price.value = ''; if (cost) cost.textContent = ''; history.replaceState(null, '', location.pathname); });
+    price?.addEventListener('input', render);
+    root.querySelector('[data-copy]')?.addEventListener('click', async () => { await navigator.clipboard?.writeText(location.href); const button = root.querySelector<HTMLButtonElement>('[data-copy]'); if (button) { const old = button.textContent; button.textContent = 'Link copied'; setTimeout(() => { button.textContent = old; }, 1600); } });
+    root.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    root.querySelectorAll<HTMLButtonElement>('[data-unit]').forEach((button) => button.addEventListener('click', () => {
+      const nextMode = button.dataset.unit === 'metric' ? 'metric' : 'imperial';
+      if (nextMode === unitMode) return;
+      root.querySelectorAll<HTMLInputElement>('.field input[type="number"]').forEach((input) => { const unit = input.closest<HTMLElement>('.field')?.dataset.originalUnit || ''; if (unitConversions[unit]) input.value = String(Number(input.value) * (nextMode === 'metric' ? metricFactor(unit) : 1 / metricFactor(unit))); });
+      unitMode = nextMode;
+      root.querySelectorAll<HTMLElement>('[data-unit-label]').forEach((label) => { const original = label.closest<HTMLElement>('.field')?.dataset.originalUnit || ''; label.textContent = displayUnit(original); });
+      root.querySelectorAll<HTMLElement>('[data-result-unit-label]').forEach((label) => label.textContent = displayUnit(resultUnit));
+      root.querySelectorAll('[data-unit]').forEach((item) => item.classList.remove('is-active')); button.classList.add('is-active'); root.classList.toggle('metric-mode', unitMode === 'metric');
+      render();
+    }));
+    if (location.hash.length > 1) { const params = new URLSearchParams(location.hash.slice(1)); params.forEach((value, key) => { const input = form?.elements.namedItem(key) as HTMLInputElement | null; if (input) input.value = value; }); render(); }
+  }
+</script>
