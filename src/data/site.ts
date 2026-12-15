@@ -1,4 +1,6 @@
-export const hubs = [
+import { editorialSite, guideOverrides } from './content';
+
+const baseHubs = [
   { slug: 'concrete', name: 'Concrete & Hardscape', short: 'Concrete', description: 'Plan slabs, masonry, patios, walls, and the materials underneath them.' },
   { slug: 'roofing', name: 'Roofing & Siding', short: 'Roofing', description: 'Work out pitch, rafter length, shingles, siding, and the next roof step.' },
   { slug: 'carpentry', name: 'Carpentry, Stairs & Decks', short: 'Carpentry', description: 'Turn dimensions into boards, stairs, deck materials, and fence takeoffs.' },
@@ -6,7 +8,12 @@ export const hubs = [
   { slug: 'landscaping', name: 'Landscaping', short: 'Landscaping', description: 'Measure soil, sod, mulch, gravel, and the volume your project needs.' },
 ] as const;
 
-export const guides = [
+export const hubs = baseHubs.map((hub) => ({
+  ...hub,
+  ...(editorialSite as any).hubs?.[hub.slug],
+}));
+
+const baseGuides = [
   { slug: 'concrete-cost-per-yard', title: 'How Much Is a Yard of Concrete?', description: 'Understand what a cubic yard covers, what changes the quote, and how to compare ready-mix estimates.', hub: 'concrete', links: ['concrete-calculator', 'cubic-yard-calculator'] },
   { slug: 'how-long-does-concrete-take-to-dry', title: 'How Long Does Concrete Take to Dry and Cure?', description: 'A practical timeline for setting, finishing, walking, and loading new concrete.', hub: 'concrete', links: ['concrete-calculator'] },
   { slug: 'how-to-pour-a-concrete-slab', title: 'How to Pour a Concrete Slab', description: 'A careful sequence for planning, preparing, pouring, and curing a small concrete slab.', hub: 'concrete', links: ['concrete-calculator', 'cubic-yard-calculator'] },
@@ -16,6 +23,11 @@ export const guides = [
   { slug: 'how-to-lay-sod', title: 'How to Lay Sod', description: 'Prepare the soil, order enough sod, stagger seams, and water the new lawn correctly.', hub: 'landscaping', links: ['sod-calculator', 'topsoil-calculator'] },
   { slug: 'how-thick-is-drywall', title: 'How Thick Is Drywall? Sizes Explained', description: 'Compare common drywall thicknesses and choose the right sheet for the room and use.', hub: 'interior', links: ['drywall-calculator'] },
 ] as const;
+
+export const guides = baseGuides.map((guide) => ({
+  ...guide,
+  ...(guideOverrides.items[guide.slug] || {}),
+}));
 
 export const trustPages = [
   { slug: 'about', title: 'About ToolTally', kind: 'AboutPage' },

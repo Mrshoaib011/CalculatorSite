@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { blogPosts } from '../../../data/content';
+import { calculatorMap } from '../../../data/calculators';
+import { renderSafeMarkdown } from '../../../lib/markdown';
+
+export function getStaticPaths() {
+  return blogPosts.filter((post) => post.status === 'published' && post.title && post.body).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props;
+const relatedTools = (post.relatedTools || []).map((slug: string) => calculatorMap[slug]).filter(Boolean);
+const schema = [{ '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.seoDescription || post.excerpt, datePublished: post.publishedAt, dateModified: post.updatedAt || post.publishedAt, author: { '@type': 'Organization', name: 'ToolTally' } }, ...(post.sources?.length ? [{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: post.title, citation: post.sources.map((source: any) => source.url) }] : [])];
+---
+<BaseLayout title={post.seoTitle || post.title} description={post.seoDescription || post.excerpt} schema={schema}>
+  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog/' }, { label: post.title }]} />
+  <section class="page-hero compact"><div class="shell article"><p class="eyebrow">{post.category || 'ToolTally article'}</p><h1>{post.title}</h1><p class="lede">{post.excerpt}</p>{post.publishedAt && <p class="article-meta">Published {post.publishedAt}</p>}</div></section>
+  <article class="article blog-article">
+    <div class="safe-markdown" set:html={renderSafeMarkdown(post.body)}></div>
+    {post.sources?.length && <section class="source-section"><div><p class="section-label">Sources</p><h2>References for this article</h2></div><ul>{post.sources.map((source: any) => <li><a href={source.url} rel="noreferrer">{source.label} <span aria-hidden="true">↗</span></a></li>)}</ul></section>}
+    {relatedTools.length > 0 && <section class="guide-related"><h2>Related calculators</h2><div class="guide-list">{relatedTools.map((tool: any) => <a class="card guide-card" href={'/' + tool.slug + '/'}><h3>{tool.title.replace(/:.*/, '')}</h3><p>{tool.description}</p><span class="card-meta">Open calculator <span aria-hidden="true">→</span></span></a>)}</div></section>}
+  </article>
+</BaseLayout>

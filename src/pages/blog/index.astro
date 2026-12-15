@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { publishedBlogPosts } from '../../data/content';
+
+const hasPublished = publishedBlogPosts.length > 0;
+const schema = hasPublished ? { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ToolTally Blog', mainEntity: { '@type': 'ItemList', itemListElement: publishedBlogPosts.map((post, index) => ({ '@type': 'ListItem', position: index + 1, name: post.title, url: '/blog/' + post.slug + '/' })) } } : undefined;
+---
+<BaseLayout title="ToolTally Blog" description="Editorial articles, project context, and practical comparisons from ToolTally." schema={schema} noindex={!hasPublished}>
+  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog' }]} />
+  <section class="page-hero compact"><div class="shell"><p class="eyebrow">ToolTally editorial</p><h1>Blog and articles</h1><p class="lede">Project context, comparisons, and broader home improvement notes that complement the calculators and guides.</p></div></section>
+  {hasPublished ? <section class="section-wrap"><div class="shell guide-list">{publishedBlogPosts.map((post) => <a class="card guide-card" href={'/blog/' + post.slug + '/'}><small>{post.category}</small><h2>{post.title}</h2><p>{post.excerpt}</p><span class="card-meta">Read article <span aria-hidden="true">→</span></span></a>)}</div></section> : <section class="section-wrap"><div class="shell empty-content"><h2>Articles are in preparation</h2><p>The editorial workspace is ready for useful, sourced articles. Published posts will appear here when they are ready.</p></div></section>}
+</BaseLayout>

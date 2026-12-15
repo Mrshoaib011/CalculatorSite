@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "header": {
+    "searchLabel": "Search calculators",
+    "searchHref": "/#calculator-search"
+  },
+  "home": {
+    "eyebrow": "Construction planning tools",
+    "title": "Construction and home improvement calculators.",
+    "description": "Estimate concrete, roofing, lumber, flooring, and landscaping materials from the measurements you already have.",
+    "searchPlaceholder": "Search calculators, such as mulch",
+    "searchHint": "Search by material, project, or calculator name.",
+    "browseLabel": "Browse all tools",
+    "hubSectionLabel": "Browse calculators",
+    "hubSectionTitle": "Browse calculators by project",
+    "popularSectionLabel": "Six starting points",
+    "popularSectionTitle": "Popular calculators",
+    "popularDescription": "Use US units by default. Switch to metric inside any tool.",
+    "assumptionsLabel": "Visible assumptions",
+    "assumptionsTitle": "How ToolTally calculates estimates",
+    "assumptionsDescription": "Each tool shows the formula, waste allowance, rounding, and product assumptions so you can compare the result with a label or supplier quote.",
+    "guidesLabel": "Practical reading",
+    "guidesTitle": "Project guides"
+  },
+  "footer": {
+    "tagline": "Measurements, formulas, and material quantities for the work in front of you.",
+    "popularTitle": "Popular calculators",
+    "guidesTitle": "Project guides",
+    "companyTitle": "Company",
+    "copyright": "ToolTally"
+  },
+  "trust": {},
+  "seo": {
+    "defaultTitle": "ToolTally: Free Construction and Home Improvement Calculators",
+    "defaultDescription": "Practical calculators for concrete, roofing, lumber, flooring, landscaping, and other home improvement projects.",
+    "socialImage": ""
+  }
+}

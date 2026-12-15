@@ -1,0 +1,151 @@
+---
+import '../../styles/global.css';
+import { calculators } from '../../data/calculators';
+import { guides } from '../../data/site';
+import { blogPosts } from '../../data/content';
+
+const catalog = {
+  calculators: calculators.map((calculator) => ({ slug: calculator.slug, title: calculator.title, description: calculator.description, formula: calculator.formula, inputs: calculator.inputs, faqs: calculator.faqs, sources: calculator.sources, related: calculator.related })),
+  guides: guides.map((guide) => ({ slug: guide.slug, title: guide.title })),
+  blog: blogPosts.map((post) => ({ slug: post.slug, title: post.title })),
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>ToolTally Content Admin</title>
+  </head>
+  <body class="admin-body">
+    <div class="admin-app" data-admin-app>
+      <aside class="admin-sidebar">
+        <a class="wordmark admin-wordmark" href="/">Tool<span>Tally</span></a>
+        <p class="admin-kicker">Content workspace</p>
+        <nav class="admin-nav" aria-label="Admin sections">
+          <a class="is-active" href="#dashboard">Dashboard</a>
+          <a href="#site">Site-wide text</a>
+          <a href="#homepage">Homepage and SEO</a>
+          <a href="#hubs">Hubs</a>
+          <a href="#calculators">Calculators</a>
+          <a href="#guides">Guides</a>
+          <a href="#blog">Blog articles</a>
+          <a href="#content-state">Drafts and published</a>
+          <a href="#setup">Authentication setup</a>
+        </nav>
+        <a class="admin-back" href="/">← View public site</a>
+      </aside>
+
+      <main class="admin-main">
+        <header class="admin-topbar">
+          <div><p class="eyebrow">Repository-backed editor</p><h1>ToolTally content admin</h1><p class="admin-lede">Edit structured content for the preview branch. Formulas remain protected in code.</p></div>
+          <div class="admin-identity" data-auth-status>Checking Access identity…</div>
+        </header>
+
+        <div class="admin-banner" data-admin-status role="status">Loading the current content branch…</div>
+
+        <section id="dashboard" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Workspace</p><h2>Editorial dashboard</h2></div><span class="admin-branch">Preview branch only</span></div>
+          <div class="admin-metrics"><div><strong>22</strong><span>calculators</span></div><div><strong>8</strong><span>launch guides</span></div><div><strong data-blog-count>0</strong><span>published blog posts</span></div><div><strong>0</strong><span>database records</span></div></div>
+          <div class="admin-callout"><strong>Safe publishing model</strong><p>Changes are committed to the configured non-production content branch. A pull request is still required before anything reaches <code>main</code>.</p></div>
+        </section>
+
+        <section id="site" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Global copy</p><h2>Site-wide text and navigation</h2></div></div>
+          <form class="admin-form" data-form="site">
+            <div class="admin-field-grid"><label>Search label<input name="searchLabel" /></label><label>Search link<input name="searchHref" /></label><label class="span-2">Footer tagline<textarea name="footerTagline" rows="2"></textarea></label></div>
+            <label>Trust and legal page records <span class="admin-help">JSON map keyed by about, methodology, contact, privacy-policy, terms, or disclaimer.</span><textarea name="trustJson" rows="8" placeholder='{"about":{"intro":"...","sections":[{"heading":"...","body":"..."}]}}'></textarea></label>
+            <div class="admin-actions"><button class="button button-primary" type="submit">Save site copy</button><span class="admin-form-note" data-note="site"></span></div>
+          </form>
+        </section>
+
+        <section id="homepage" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Public landing page</p><h2>Homepage and SEO defaults</h2></div></div>
+          <form class="admin-form" data-form="homepage">
+            <div class="admin-field-grid"><label>Homepage eyebrow<input name="eyebrow" /></label><label>Browse button label<input name="browseLabel" /></label><label class="span-2">Homepage H1<input name="title" /></label><label class="span-2">Introduction<textarea name="description" rows="3"></textarea></label><label>Search placeholder<input name="searchPlaceholder" /></label><label>Search hint<input name="searchHint" /></label><label>Default SEO title<input name="seoTitle" /></label><label>Default SEO description<textarea name="seoDescription" rows="2"></textarea></label><label class="span-2">Social image path or URL<input name="socialImage" placeholder="/social-card.png" /></label></div>
+            <div class="admin-actions"><button class="button button-primary" type="submit">Save homepage and SEO</button><span class="admin-form-note" data-note="homepage"></span></div>
+          </form>
+        </section>
+
+        <section id="hubs" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Collections</p><h2>Hub copy</h2></div></div>
+          <form class="admin-form" data-form="hub">
+            <div class="admin-field-grid"><label>Hub<select name="slug">{['concrete', 'roofing', 'carpentry', 'interior', 'landscaping'].map((slug) => <option value={slug}>{slug}</option>)}</select></label><label>Hub title<input name="name" /></label><label class="span-2">Hub introduction<textarea name="description" rows="3"></textarea></label></div>
+            <div class="admin-actions"><button class="button button-primary" type="submit">Save hub copy</button><span class="admin-form-note" data-note="hub"></span></div>
+          </form>
+        </section>
+
+        <section id="calculators" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Tools</p><h2>Calculator content</h2></div><span class="admin-readonly">Formula logic is read-only</span></div>
+          <form class="admin-form" data-form="calculator">
+            <div class="admin-field-grid"><label>Calculator<select name="slug" data-calculator-select>{calculators.map((calculator) => <option value={calculator.slug}>{calculator.title}</option>)}</select></label><label>Public title<input name="title" /></label><label class="span-2">Introduction<textarea name="description" rows="3"></textarea></label><label class="span-2">Formula explanation<textarea name="formula" rows="2"></textarea></label><label class="span-2">Field label and help overrides <span class="admin-help">JSON keyed by input id, for example length with label and help fields.</span><textarea name="inputsJson" rows="5"></textarea></label><label class="span-2">FAQs JSON<textarea name="faqsJson" rows="6" placeholder='[{"q":"Question","a":"Answer"}]'></textarea></label><label class="span-2">Sources JSON<textarea name="sourcesJson" rows="4" placeholder='[{"label":"Source name","url":"https://example.com"}]'></textarea></label><label class="span-2">Related calculator slugs, comma separated<input name="related" /></label></div>
+            <div class="admin-preview" data-preview="calculator"><p class="admin-kicker">SEO and content preview</p><h3 data-preview-title>Calculator title</h3><p data-preview-description>Calculator description</p><pre data-preview-json></pre></div>
+            <div class="admin-actions"><button class="button button-primary" type="submit">Save calculator draft</button><button class="button button-quiet" type="button" data-publish="calculator">Save as preview-published</button><span class="admin-form-note" data-note="calculator"></span></div>
+          </form>
+        </section>
+
+        <section id="guides" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Informational content</p><h2>Guide editor</h2></div></div>
+          <form class="admin-form" data-form="guide">
+            <div class="admin-field-grid"><label>Guide<select name="slug" data-guide-select>{guides.map((guide) => <option value={guide.slug}>{guide.title}</option>)}</select></label><label>Title<input name="title" /></label><label class="span-2">Description<textarea name="description" rows="3"></textarea></label><label class="span-2">Direct answer<textarea name="answer" rows="4"></textarea></label><label class="span-2">Sections JSON<textarea name="sectionsJson" rows="7" placeholder='[{"heading":"Step one","body":"Explain the step.","list":["Detail"]}]'></textarea></label><label class="span-2">Visible FAQs JSON<textarea name="faqsJson" rows="5" placeholder='[{"q":"Question","a":"Answer"}]'></textarea></label><label class="span-2">Related calculator slugs, comma separated<input name="links" /></label></div>
+            <div class="admin-actions"><button class="button button-primary" type="submit">Save guide draft</button><button class="button button-quiet" type="button" data-publish="guide">Save as preview-published</button><span class="admin-form-note" data-note="guide"></span></div>
+          </form>
+        </section>
+
+        <section id="blog" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Separate editorial section</p><h2>Blog article editor</h2></div><span class="admin-readonly">No placeholder posts are published</span></div>
+          <form class="admin-form" data-form="blog">
+            <div class="admin-field-grid"><label>Slug<input name="slug" placeholder="article-slug" /></label><label>Category<input name="category" placeholder="Project context" /></label><label class="span-2">Title<input name="title" /></label><label class="span-2">Excerpt<textarea name="excerpt" rows="2"></textarea></label><label class="span-2">Markdown body<textarea name="body" rows="12" placeholder="Use headings, paragraphs, lists, and Markdown links. Scripts and raw HTML are removed."></textarea></label><label>Publication date<input name="publishedAt" type="date" /></label><label>Image alt text<input name="imageAlt" /></label><label>SEO title<input name="seoTitle" /></label><label>SEO description<textarea name="seoDescription" rows="2"></textarea></label><label class="span-2">Related calculator slugs, comma separated<input name="relatedTools" /></label><label class="span-2">Sources JSON<textarea name="sourcesJson" rows="4" placeholder='[{"label":"Source name","url":"https://example.com"}]'></textarea></label></div>
+            <div class="admin-actions"><button class="button button-primary" type="submit">Save article draft</button><button class="button button-quiet" type="button" data-publish="blog">Publish to preview branch</button><span class="admin-form-note" data-note="blog"></span></div>
+          </form>
+        </section>
+
+        <section id="content-state" class="admin-section">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Workflow</p><h2>Drafts and published content</h2></div></div>
+          <div class="admin-state-grid"><div><h3>Drafts</h3><ul data-draft-list><li>Loading…</li></ul></div><div><h3>Preview-published</h3><ul data-published-list><li>Loading…</li></ul></div></div>
+        </section>
+
+        <section id="setup" class="admin-section admin-setup">
+          <div class="admin-section-heading"><div><p class="admin-kicker">Required before use</p><h2>Authentication setup</h2></div></div>
+          <p>This panel is fail-closed until the Cloudflare Access identity and repository-scoped GitHub App are configured on the Worker. No token or private key is accepted in this browser.</p>
+          <ol><li>Create a Cloudflare Access application for <code>/admin/*</code> and <code>/api/admin/*</code>.</li><li>Allow only the explicitly configured admin email.</li><li>Set the Worker variables listed in <a href="https://github.com/Mrshoaib011/CalculatorSite/blob/setup/tooltally-astro-cloudflare/docs/admin-setup.md" rel="noreferrer">the setup guide</a>, then open this preview again.</li><li>Save content to the preview branch and open a pull request when it is ready for <code>main</code>.</li></ol>
+        </section>
+      </main>
+    </div>
+    <script type="application/json" id="admin-catalog" set:html={JSON.stringify(catalog)}></script>
+    <script>
+      const app = document.querySelector('[data-admin-app]');
+      const status = document.querySelector('[data-admin-status]');
+      const authStatus = document.querySelector('[data-auth-status]');
+      const catalog = JSON.parse(document.querySelector('#admin-catalog')?.textContent || '{}');
+      let data = { site: {}, calculators: {}, guides: {}, blog: [], drafts: [] };
+      const setStatus = (message, tone = '') => { if (status) { status.textContent = message; status.dataset.tone = tone; } };
+      const parseJson = (value, fallback) => { try { return value ? JSON.parse(value) : fallback; } catch { throw new Error('One of the JSON fields is not valid.'); } };
+      const input = (form, name) => form.querySelector('[name="' + name + '"]');
+      const setValue = (form, name, value) => { const field = input(form, name); if (field) field.value = value ?? ''; };
+      const commaList = (value) => String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
+      const fillSite = () => { const form = document.querySelector('[data-form="site"]'); const site = data.site || {}; setValue(form, 'searchLabel', site.header?.searchLabel); setValue(form, 'searchHref', site.header?.searchHref); setValue(form, 'footerTagline', site.footer?.tagline); setValue(form, 'trustJson', JSON.stringify(site.trust || {}, null, 2)); };
+      const fillHomepage = () => { const form = document.querySelector('[data-form="homepage"]'); const home = data.site?.home || {}; const seo = data.site?.seo || {}; ['eyebrow', 'title', 'description', 'browseLabel', 'searchPlaceholder', 'searchHint'].forEach((name) => setValue(form, name, home[name])); setValue(form, 'seoTitle', seo.defaultTitle); setValue(form, 'seoDescription', seo.defaultDescription); setValue(form, 'socialImage', seo.socialImage); };
+      const fillCalculator = () => { const form = document.querySelector('[data-form="calculator"]'); const slug = input(form, 'slug').value; const base = (catalog.calculators || []).find((item) => item.slug === slug) || {}; const record = data.calculators?.[slug] || {}; setValue(form, 'title', record.title || base.title); setValue(form, 'description', record.description || base.description || ''); setValue(form, 'formula', record.formula || base.formula || ''); const defaultInputs = Object.fromEntries((base.inputs || []).map((item) => [item.id, { label: item.label, help: item.help || '' }])); setValue(form, 'inputsJson', JSON.stringify(record.inputs || defaultInputs, null, 2)); setValue(form, 'faqsJson', JSON.stringify(record.faqs || base.faqs || [], null, 2)); setValue(form, 'sourcesJson', JSON.stringify(record.sources || base.sources || [], null, 2)); setValue(form, 'related', (record.related || base.related || []).join(', ')); updatePreview(form); };
+      const fillGuide = () => { const form = document.querySelector('[data-form="guide"]'); const slug = input(form, 'slug').value; const base = (catalog.guides || []).find((item) => item.slug === slug) || {}; const record = data.guides?.[slug] || {}; setValue(form, 'title', record.title || base.title); setValue(form, 'description', record.description || ''); setValue(form, 'answer', record.answer || ''); setValue(form, 'sectionsJson', JSON.stringify(record.sections || [], null, 2)); setValue(form, 'faqsJson', JSON.stringify(record.faqs || [], null, 2)); setValue(form, 'links', (record.links || []).join(', ')); };
+      const fillBlog = () => { const form = document.querySelector('[data-form="blog"]'); const slug = input(form, 'slug').value; const record = (data.blog || []).concat(data.drafts || []).find((item) => item.slug === slug) || {}; ['slug', 'category', 'title', 'excerpt', 'body', 'publishedAt', 'imageAlt', 'seoTitle', 'seoDescription'].forEach((name) => setValue(form, name, record[name])); setValue(form, 'relatedTools', (record.relatedTools || []).join(', ')); setValue(form, 'sourcesJson', JSON.stringify(record.sources || [], null, 2)); };
+      const updatePreview = (form) => { const title = input(form, 'title')?.value || 'Calculator title'; const description = input(form, 'description')?.value || 'Calculator description'; document.querySelector('[data-preview-title]').textContent = title; document.querySelector('[data-preview-description]').textContent = description; document.querySelector('[data-preview-json]').textContent = 'Title length: ' + title.length + ' characters\\nDescription length: ' + description.length + ' characters'; };
+      const renderLists = () => { document.querySelector('[data-blog-count]').textContent = String((data.blog || []).length); document.querySelector('[data-draft-list]').innerHTML = (data.drafts || []).length ? data.drafts.map((item) => '<li><strong>' + item.title + '</strong><small>' + item.slug + '</small></li>').join('') : '<li>No drafts saved.</li>'; document.querySelector('[data-published-list]').innerHTML = (data.blog || []).length ? data.blog.map((item) => '<li><strong>' + item.title + '</strong><small>' + item.slug + '</small></li>').join('') : '<li>No preview-published content.</li>'; };
+      const load = async () => { try { const response = await fetch('/api/admin/content'); if (!response.ok) throw new Error(await response.text()); data = await response.json(); fillSite(); fillHomepage(); fillCalculator(); fillGuide(); fillBlog(); renderLists(); if (authStatus) authStatus.textContent = 'Access identity verified'; setStatus('Connected to the configured content branch.', 'success'); } catch (error) { if (authStatus) authStatus.textContent = 'Access setup required'; setStatus(String(error.message || error), 'error'); app?.classList.add('is-locked'); } };
+      const save = async (type, content, statusValue) => { const response = await fetch('/api/admin/content', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, content, status: statusValue || 'draft' }) }); if (!response.ok) throw new Error(await response.text()); data = await response.json(); renderLists(); setStatus('Saved to the preview content branch.', 'success'); };
+      document.querySelector('[data-form="site"]')?.addEventListener('submit', async (event) => { event.preventDefault(); const form = event.currentTarget; try { const site = structuredClone(data.site || {}); site.header = { ...(site.header || {}), searchLabel: input(form, 'searchLabel').value, searchHref: input(form, 'searchHref').value }; site.footer = { ...(site.footer || {}), tagline: input(form, 'footerTagline').value }; site.trust = parseJson(input(form, 'trustJson').value, {}); await save('site', site); } catch (error) { setStatus(error.message, 'error'); } });
+      document.querySelector('[data-form="homepage"]')?.addEventListener('submit', async (event) => { event.preventDefault(); const form = event.currentTarget; try { const site = structuredClone(data.site || {}); site.home = { ...(site.home || {}) }; ['eyebrow', 'title', 'description', 'browseLabel', 'searchPlaceholder', 'searchHint'].forEach((name) => site.home[name] = input(form, name).value); site.seo = { ...(site.seo || {}), defaultTitle: input(form, 'seoTitle').value, defaultDescription: input(form, 'seoDescription').value, socialImage: input(form, 'socialImage').value }; await save('site', site); } catch (error) { setStatus(error.message, 'error'); } });
+      document.querySelector('[data-form="hub"]')?.addEventListener('submit', async (event) => { event.preventDefault(); const form = event.currentTarget; try { const site = structuredClone(data.site || {}); const slug = input(form, 'slug').value; site.hubs = { ...(site.hubs || {}), [slug]: { name: input(form, 'name').value, description: input(form, 'description').value } }; await save('site', site); } catch (error) { setStatus(error.message, 'error'); } });
+      document.querySelector('[data-form="calculator"]')?.addEventListener('submit', (event) => { event.preventDefault(); saveCalculator('draft'); });
+      document.querySelector('[data-form="guide"]')?.addEventListener('submit', (event) => { event.preventDefault(); saveGuide('draft'); });
+      document.querySelector('[data-form="blog"]')?.addEventListener('submit', (event) => { event.preventDefault(); saveBlog('draft'); });
+      document.querySelectorAll('[data-publish]').forEach((button) => button.addEventListener('click', () => { const type = button.dataset.publish; if (type === 'calculator') saveCalculator('published'); if (type === 'guide') saveGuide('published'); if (type === 'blog') saveBlog('published'); }));
+      const saveCalculator = async (statusValue) => { const form = document.querySelector('[data-form="calculator"]'); try { await save('calculator', { slug: input(form, 'slug').value, title: input(form, 'title').value, description: input(form, 'description').value, formula: input(form, 'formula').value, inputs: parseJson(input(form, 'inputsJson').value, {}), faqs: parseJson(input(form, 'faqsJson').value, []), sources: parseJson(input(form, 'sourcesJson').value, []), related: commaList(input(form, 'related').value) }, statusValue); } catch (error) { setStatus(error.message, 'error'); } };
+      const saveGuide = async (statusValue) => { const form = document.querySelector('[data-form="guide"]'); try { await save('guide', { slug: input(form, 'slug').value, title: input(form, 'title').value, description: input(form, 'description').value, answer: input(form, 'answer').value, sections: parseJson(input(form, 'sectionsJson').value, []), faqs: parseJson(input(form, 'faqsJson').value, []), links: commaList(input(form, 'links').value) }, statusValue); } catch (error) { setStatus(error.message, 'error'); } };
+      const saveBlog = async (statusValue) => { const form = document.querySelector('[data-form="blog"]'); try { await save('blog', { slug: input(form, 'slug').value, category: input(form, 'category').value, title: input(form, 'title').value, excerpt: input(form, 'excerpt').value, body: input(form, 'body').value, publishedAt: input(form, 'publishedAt').value, imageAlt: input(form, 'imageAlt').value, seoTitle: input(form, 'seoTitle').value, seoDescription: input(form, 'seoDescription').value, relatedTools: commaList(input(form, 'relatedTools').value), sources: parseJson(input(form, 'sourcesJson').value, []) }, statusValue); } catch (error) { setStatus(error.message, 'error'); } };
+      document.querySelector('[data-calculator-select]')?.addEventListener('change', fillCalculator); document.querySelector('[data-guide-select]')?.addEventListener('change', fillGuide); document.querySelector('[data-form="calculator"]')?.addEventListener('input', (event) => { if (event.target.name === 'title' || event.target.name === 'description') updatePreview(event.currentTarget); }); document.querySelector('[data-form="blog"] [name="slug"]')?.addEventListener('change', fillBlog);
+      load();
+    </script>
+  </body>
+</html>

@@ -2,17 +2,21 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import { hubs, guides } from '../data/site';
+import { editorialSite, publishedBlogPosts } from '../data/content';
 
 interface Props {
   title: string;
   description: string;
   schema?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  ogImage?: string;
 }
 
-const { title, description, schema, noindex = true } = Astro.props;
+const { title, description, schema, noindex = true, ogImage } = Astro.props;
 const origin = import.meta.env.PUBLIC_SITE_URL?.trim();
 const canonical = origin ? new URL(Astro.url.pathname, origin).toString() : undefined;
+const socialImage = ogImage || editorialSite.seo.socialImage;
+const socialImageUrl = socialImage && origin ? new URL(socialImage, origin).toString() : undefined;
 const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
 const popularCalculators = [
   { label: 'Concrete calculator', href: '/concrete-calculator/' },
@@ -31,6 +35,16 @@ const popularCalculators = [
     <meta name="description" content={description} />
     <meta name="robots" content={noindex || !origin ? 'noindex, nofollow' : 'index, follow'} />
     {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ToolTally" />
+    <meta property="og:title" content={title + ' | ToolTally'} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {socialImageUrl && <meta property="og:image" content={socialImageUrl} />}
+    <meta name="twitter:card" content={socialImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title + ' | ToolTally'} />
+    <meta name="twitter:description" content={description} />
+    {socialImageUrl && <meta name="twitter:image" content={socialImageUrl} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title} | ToolTally</title>
     {schemas.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
@@ -42,13 +56,13 @@ const popularCalculators = [
       <div class="footer-grid shell">
         <div class="footer-brand">
           <a class="wordmark" href="/">Tool<span>Tally</span></a>
-          <p>Measurements, formulas, and material quantities for the work in front of you.</p>
+          <p>{editorialSite.footer.tagline}</p>
         </div>
-        <div><h2>Popular calculators</h2><ul>{popularCalculators.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul></div>
-        <div><h2>Project guides</h2><ul>{guides.slice(0, 5).map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}</a></li>)}</ul></div>
-        <div><h2>Company</h2><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy-policy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/disclaimer/">Disclaimer</a></li></ul></div>
+        <div><h2>{editorialSite.footer.popularTitle}</h2><ul>{popularCalculators.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul></div>
+        <div><h2>{editorialSite.footer.guidesTitle}</h2><ul>{guides.slice(0, 5).map((guide) => <li><a href={'/guides/' + guide.slug + '/'}>{guide.title}</a></li>)}{publishedBlogPosts.length > 0 && <li><a href="/blog/">Blog</a></li>}</ul></div>
+        <div><h2>{editorialSite.footer.companyTitle}</h2><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy-policy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/disclaimer/">Disclaimer</a></li></ul></div>
       </div>
-      <div class="footer-bottom shell"><span>© {new Date().getFullYear()} ToolTally</span><span><a href="/calculators/">All calculators A-Z</a> · Measurements stay in your browser.</span></div>
+      <div class="footer-bottom shell"><span>© {new Date().getFullYear()} {editorialSite.footer.copyright}</span><span><a href="/calculators/">All calculators A-Z</a> · Measurements stay in your browser.</span></div>
     </footer>
   </body>
 </html>
