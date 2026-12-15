@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
-import { hubs } from '../data/site';
+import { hubs, guides } from '../data/site';
 
 interface Props {
   title: string;
@@ -14,7 +14,14 @@ const { title, description, schema, noindex = true } = Astro.props;
 const origin = import.meta.env.PUBLIC_SITE_URL?.trim();
 const canonical = origin ? new URL(Astro.url.pathname, origin).toString() : undefined;
 const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
-const breadcrumbs = Astro.props.schema && !Array.isArray(schema) ? undefined : undefined;
+const popularCalculators = [
+  { label: 'Concrete calculator', href: '/concrete-calculator/' },
+  { label: 'Gravel calculator', href: '/gravel-calculator/' },
+  { label: 'Mulch calculator', href: '/mulch-calculator/' },
+  { label: 'Stair calculator', href: '/stair-calculator/' },
+  { label: 'Board foot calculator', href: '/board-foot-calculator/' },
+  { label: 'Cubic yard calculator', href: '/cubic-yard-calculator/' },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -35,13 +42,13 @@ const breadcrumbs = Astro.props.schema && !Array.isArray(schema) ? undefined : u
       <div class="footer-grid shell">
         <div class="footer-brand">
           <a class="wordmark" href="/">Tool<span>Tally</span></a>
-          <p>Clear quantities for the work in front of you.</p>
+          <p>Measurements, formulas, and material quantities for the work in front of you.</p>
         </div>
-        <div><h2>Popular calculators</h2><ul><li><a href="/concrete-calculator/">Concrete</a></li><li><a href="/gravel-calculator/">Gravel</a></li><li><a href="/mulch-calculator/">Mulch</a></li><li><a href="/stair-calculator/">Stairs</a></li><li><a href="/board-foot-calculator/">Board foot</a></li></ul></div>
-        <div><h2>Explore</h2><ul>{hubs.map((hub) => <li><a href={`/${hub.slug}/`}>{hub.name}</a></li>)}<li><a href="/calculators/">All calculators A–Z</a></li></ul></div>
+        <div><h2>Popular calculators</h2><ul>{popularCalculators.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul></div>
+        <div><h2>Project guides</h2><ul>{guides.slice(0, 5).map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}</a></li>)}</ul></div>
         <div><h2>Company</h2><ul><li><a href="/about/">About</a></li><li><a href="/methodology/">Methodology</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy-policy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/disclaimer/">Disclaimer</a></li></ul></div>
       </div>
-      <div class="footer-bottom shell"><span>© {new Date().getFullYear()} ToolTally</span><span>Measurements stay in your browser.</span></div>
+      <div class="footer-bottom shell"><span>© {new Date().getFullYear()} ToolTally</span><span><a href="/calculators/">All calculators A-Z</a> · Measurements stay in your browser.</span></div>
     </footer>
   </body>
 </html>

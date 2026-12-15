@@ -1,5 +1,6 @@
 ---
 import type { hubs as HubType } from '../data/site';
+import { calculators } from '../data/calculators';
 const { hubs } = Astro.props as { hubs: typeof HubType };
 ---
 <header class="site-header">
@@ -7,7 +8,7 @@ const { hubs } = Astro.props as { hubs: typeof HubType };
     <a class="wordmark" href="/" aria-label="ToolTally home">Tool<span>Tally</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span><b>Menu</b></button>
     <nav id="site-nav" aria-label="Primary navigation">
-      {hubs.map((hub) => <a href={`/${hub.slug}/`}>{hub.short}</a>)}
+      {hubs.map((hub) => <details class="nav-menu"><summary>{hub.short}<span aria-hidden="true">⌄</span></summary><div class="mega-menu"><a class="mega-menu-title" href={`/${hub.slug}/`}>{hub.name}</a><p>{hub.description}</p><div class="mega-links">{calculators.filter((calculator) => calculator.hub === hub.slug).map((calculator) => <a href={`/${calculator.slug}/`}>{calculator.title.replace(/:.*/, '')}</a>)}</div></div></details>)}
       <a href="/guides/">Guides</a>
       <a class="nav-search" href="/#calculator-search">Search calculators <span aria-hidden="true">⌕</span></a>
     </nav>

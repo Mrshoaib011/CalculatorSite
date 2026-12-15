@@ -1,7 +1,8 @@
 ---
-const { calculator } = Astro.props;
+const { calculator, guides = [] } = Astro.props;
 ---
-<section class="content-section two-col"><div><p class="section-label">How it works</p><h2>The useful number comes from the details.</h2></div><div><p>{calculator.formula}</p><p class="worked-example"><strong>Worked example.</strong> {calculator.example}</p></div></section>
-<section class="content-section split-list"><div><p class="section-label">Field notes</p><h2>Plan for the parts a form cannot see.</h2></div><ul>{calculator.tips.map((tip) => <li>{tip}</li>)}</ul></section>
-<section class="content-section faq-section"><p class="section-label">Questions people ask</p><h2>Before you order materials</h2><div class="faq-grid">{calculator.faqs.map((faq) => <details><summary>{faq.q}</summary><p>{faq.a}</p></details>)}</div></section>
-<section class="source-section"><div><p class="section-label">Sources & limits</p><h2>Use the estimate as a starting point.</h2></div><div><p>Coverage, density, waste, and local rules vary. Check the product label and local requirements before buying or building.</p><ul>{calculator.sources.map((source) => <li><a href={source.url} rel="noreferrer">{source.label} ↗</a></li>)}</ul></div></section>
+<section class="content-section two-col"><div><p class="section-label">How it works</p><h2>How this estimate is calculated</h2></div><div><p>{calculator.formula}</p><p class="worked-example"><strong>Worked example.</strong> {calculator.example}</p></div></section>
+<section class="content-section split-list"><div><p class="section-label">Before you order</p><h2>Check these details first</h2></div><ul>{calculator.tips.map((tip) => <li>{tip}</li>)}</ul></section>
+<section class="content-section faq-section"><p class="section-label">Common questions</p><h2>Frequently asked questions</h2><div class="faq-grid">{calculator.faqs.map((faq) => <details><summary>{faq.q}</summary><p>{faq.a}</p></details>)}</div></section>
+<section class="source-section"><div><p class="section-label">Sources and limits</p><h2>Use the estimate as a starting point</h2></div><div><p>Coverage, density, waste, and local rules vary. Check the product label and local requirements before buying or building.</p><ul>{calculator.sources.map((source) => <li><a href={source.url} rel="noreferrer">{source.label} <span aria-hidden="true">↗</span></a></li>)}</ul></div></section>
+{guides.length > 0 && <section class="content-section related-guides"><div><p class="section-label">Related reading</p><h2>Project guides for this estimate</h2></div><div class="related-guide-links">{guides.map((guide: any) => <a href={`/guides/${guide.slug}/`}><strong>{guide.title}</strong><span>{guide.description}</span></a>)}</div></section>}

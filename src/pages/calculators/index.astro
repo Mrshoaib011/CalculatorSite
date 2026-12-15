@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { calculators } from '../../data/calculators';
 import { hubs } from '../../data/site';
+const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All ToolTally Calculators', mainEntity: { '@type': 'ItemList', itemListElement: calculators.map((calculator, index) => ({ '@type': 'ListItem', position: index + 1, name: calculator.title, url: `/${calculator.slug}/` })) } };
 ---
-<BaseLayout title="All Calculators (A–Z)" description="Browse every ToolTally construction and home improvement calculator by project category.">
-  <section class="page-hero compact"><div class="shell"><p class="eyebrow">The full toolbox</p><h1>All calculators, A–Z.</h1><p class="lede">Choose a project category or jump straight to a specific material takeoff.</p></div></section>
+<BaseLayout title="All Calculators A-Z" description="Browse every ToolTally construction and home improvement calculator by project category." schema={schema}>
+  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'All calculators A-Z' }]} />
+  <section class="page-hero compact"><div class="shell"><p class="eyebrow">The full toolbox</p><h1>All calculators A-Z</h1><p class="lede">Choose a project category or open a specific material calculator.</p></div></section>
   <section class="section-wrap"><div class="shell index-grid">{hubs.map((hub) => <div class="index-group"><h3>{hub.name}</h3>{calculators.filter((calculator) => calculator.hub === hub.slug).sort((a, b) => a.title.localeCompare(b.title)).map((calculator) => <a href={`/${calculator.slug}/`}>{calculator.title.replace(/:.*/, '')} →</a>)}</div>)}</div></section>
 </BaseLayout>

@@ -4,10 +4,12 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CalculatorPanel from '../../components/CalculatorPanel.astro';
 import InfoSections from '../../components/InfoSections.astro';
 import { calculators, calculatorMap } from '../../data/calculators';
+import { guides } from '../../data/site';
 
 export function getStaticPaths() { return calculators.map((calculator) => ({ params: { slug: calculator.slug }, props: { calculator } })); }
 const { calculator } = Astro.props;
 const related = calculator.related.map((slug: string) => calculatorMap[slug]).filter(Boolean);
+const relatedGuides = guides.filter((guide) => guide.links.includes(calculator.slug)).slice(0, 2);
 const schema = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: calculator.title, applicationCategory: 'UtilitiesApplication', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, operatingSystem: 'Any' }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: calculator.faqs.map((faq: { q: string; a: string }) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })) }];
 ---
 <BaseLayout title={calculator.title} description={calculator.description} schema={schema}>
@@ -24,8 +26,8 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'WebApplication', n
         <p class="eyebrow">{calculator.hubName} / calculator</p>
         <p class="lede">{calculator.description} Enter your measurements below and adjust the assumptions to fit the product you plan to use.</p>
       </section>
-      <InfoSections calculator={calculator} />
-      <section class="content-section"><div><p class="section-label">Next step in your project</p><h2>Keep the takeoff moving.</h2></div><div class="card-grid">{related.map((item: any) => <a class="card" href={`/${item.slug}/`}><h3>{item.title.replace(/:.*/, '')}</h3><p>{item.description}</p><span class="card-meta">Open next tool →</span></a>)}</div></section>
+      <InfoSections calculator={calculator} guides={relatedGuides} />
+      <section class="content-section related-tools"><div><p class="section-label">Next step</p><h2>Related calculators</h2></div><div class="card-grid">{related.map((item: any) => <a class="card" href={`/${item.slug}/`}><h3>{item.title.replace(/:.*/, '')}</h3><p>{item.description}</p><span class="card-meta">Open calculator <span aria-hidden="true">→</span></span></a>)}</div></section>
     </div>
   </div>
 </BaseLayout>
