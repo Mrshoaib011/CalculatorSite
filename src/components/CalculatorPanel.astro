@@ -53,7 +53,7 @@ const { calculator } = Astro.props as { calculator: CalculatorDefinition };
       const values = readValues();
       root.querySelectorAll<HTMLElement>('.field').forEach((field) => { const unit = field.dataset.originalUnit || ''; const input = field.querySelector<HTMLInputElement>('input'); if (input && input.type === 'number' && unitMode === 'metric' && unitConversions[unit]) values[input.name] = String(Number(input.value) / metricFactor(unit)); });
       let invalid = false;
-      root.querySelectorAll<HTMLInputElement>('input[type="number"]').forEach((input) => {
+      root.querySelectorAll<HTMLInputElement>('.field input[type="number"]').forEach((input) => {
         const field = input.closest('.field'); const error = field?.querySelector<HTMLElement>('.field-error'); const value = Number(input.value);
         input.setCustomValidity('');
         if (!input.value || !Number.isFinite(value) || value < Number(input.min || 0) || value > Number(input.max || Infinity)) { invalid = true; input.setCustomValidity('Enter a realistic value.'); if (error) error.textContent = 'Enter a realistic value within the range.'; } else if (error) error.textContent = '';
@@ -66,7 +66,9 @@ const { calculator } = Astro.props as { calculator: CalculatorDefinition };
       const params = new URLSearchParams(Object.entries(values).map(([key, value]) => [key, String(value)])); history.replaceState(null, '', `${location.pathname}#${params.toString()}`);
     };
     form?.addEventListener('submit', (event) => { event.preventDefault(); render(); });
-    root.querySelector('[data-reset]')?.addEventListener('click', () => { form?.reset(); result!.textContent = '—'; secondary!.innerHTML = ''; if (price) price.value = ''; if (cost) cost.textContent = ''; history.replaceState(null, '', location.pathname); });
+    form?.addEventListener('input', render);
+    form?.addEventListener('change', render);
+    root.querySelector('[data-reset]')?.addEventListener('click', () => { form?.reset(); if (price) price.value = ''; history.replaceState(null, '', location.pathname); render(); });
     price?.addEventListener('input', render);
     root.querySelector('[data-copy]')?.addEventListener('click', async () => { await navigator.clipboard?.writeText(location.href); const button = root.querySelector<HTMLButtonElement>('[data-copy]'); if (button) { const old = button.textContent; button.textContent = 'Link copied'; setTimeout(() => { button.textContent = old; }, 1600); } });
     root.querySelector('[data-print]')?.addEventListener('click', () => window.print());
@@ -80,6 +82,7 @@ const { calculator } = Astro.props as { calculator: CalculatorDefinition };
       root.querySelectorAll('[data-unit]').forEach((item) => item.classList.remove('is-active')); button.classList.add('is-active'); root.classList.toggle('metric-mode', unitMode === 'metric');
       render();
     }));
-    if (location.hash.length > 1) { const params = new URLSearchParams(location.hash.slice(1)); params.forEach((value, key) => { const input = form?.elements.namedItem(key) as HTMLInputElement | null; if (input) input.value = value; }); render(); }
+    if (location.hash.length > 1) { const params = new URLSearchParams(location.hash.slice(1)); params.forEach((value, key) => { const input = form?.elements.namedItem(key) as HTMLInputElement | null; if (input) input.value = value; }); }
+    render();
   }
 </script>
