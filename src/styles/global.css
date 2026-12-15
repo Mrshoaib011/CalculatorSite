@@ -6,8 +6,8 @@
   --surface: #fffefb;
   --surface-soft: #eeeee8;
   --line: #d3d9d2;
-  --accent: #a94616;
-  --accent-dark: #7f3212;
+  --accent: #bd6540;
+  --accent-dark: #965337;
   --sage: #e4ece1;
   --sage-deep: #cbd9c9;
   --focus: #1f6d58;
@@ -36,8 +36,8 @@ button { cursor: pointer; }
 .nav-wrap { min-height: 72px; display: flex; align-items: center; gap: 28px; }
 .wordmark { font-size: 1.28rem; font-weight: 800; letter-spacing: -.06em; text-decoration: none; white-space: nowrap; }
 .wordmark span { color: var(--accent); }
-nav#site-nav { display: flex; align-items: center; gap: 18px; width: 100%; font-size: .9rem; }
-nav#site-nav > a, .nav-menu > summary { color: var(--ink-soft); text-decoration: none; }
+nav#site-nav { display: flex; align-items: center; gap: 18px; width: 100%; font-size: .9rem; font-weight: 500; }
+nav#site-nav > a, .nav-menu > summary { color: var(--ink-soft); font-weight: 500; text-decoration: none; }
 nav#site-nav > a:hover, .nav-menu > summary:hover { color: var(--accent-dark); }
 .nav-menu { position: relative; }
 .nav-menu > summary { display: inline-flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; }
@@ -50,7 +50,7 @@ nav#site-nav > a:hover, .nav-menu > summary:hover { color: var(--accent-dark); }
 .mega-links { display: grid; gap: 7px; padding-top: 13px; border-top: 1px solid var(--line); }
 .mega-links a { color: var(--ink-soft); font-size: .86rem; text-decoration: none; }
 .mega-links a:hover { color: var(--accent-dark); text-decoration: underline; }
-.nav-search { margin-left: auto; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.nav-search { margin-left: auto; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 500; }
 .nav-search span { color: var(--accent-dark); font-size: 1.2rem; vertical-align: -1px; }
 .menu-toggle { display: none; margin-left: auto; padding: 8px; border: 0; background: none; color: var(--ink); }
 .menu-toggle span { display: block; width: 20px; height: 2px; margin: 3px 0; background: var(--ink); }
